@@ -1,189 +1,70 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>KAIJU RAMPAGE — Protótipo 0.1</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KAIJU RAMPAGE — atualização 1.3</title>
 <style>
-:root{--bg:#090d16;--panel:#151d2b;--line:#34445b;--txt:#eef5ff;--muted:#9aabc2;--cyan:#57e5ee;--red:#ff5964}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#1b2b3e,#090d16 60%);color:var(--txt);font-family:system-ui,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center}
-main{width:min(100%,900px);padding:14px;display:flex;flex-direction:column;gap:12px}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h1{font-size:clamp(22px,5vw,34px);margin:0;letter-spacing:2px;color:#fff;text-shadow:3px 3px #a52b48}
-.sub{font-size:12px;color:var(--muted);letter-spacing:2px}
-.panel{background:#111a28eF;border:1px solid var(--line);border-radius:12px;padding:12px}
-.select{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.kaiju{background:#1b293a;color:var(--txt);border:1px solid #40536c;border-radius:9px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:800}
-.kaiju small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:4px}
-.kaiju.active{border:2px solid var(--cyan);background:#183641;box-shadow:0 0 15px #57e5ee35}
-#gamewrap{position:relative;border:2px solid #536780;border-radius:12px;overflow:hidden;background:#263b35;box-shadow:0 12px 35px #0008}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
-.hud{position:absolute;inset:8px 9px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;text-shadow:2px 2px #000;font-size:12px;font-weight:800}
-.hud span{background:#08111dcc;border:1px solid #536780;border-radius:6px;padding:5px 8px}
-#overlay{position:absolute;inset:0;background:#07101bdc;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-#overlay.hidden{display:none}.modal{max-width:420px}.modal h2{font-size:27px;margin:0 0 8px}.modal p{color:#c0cede;line-height:1.45}
-button.primary{background:linear-gradient(135deg,#21c5d1,#2387a5);border:0;color:#03151b;font-weight:900;padding:12px 20px;border-radius:8px;font-size:15px;cursor:pointer}
-.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.stats b{color:#fff}
-.controls{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
-.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px;justify-content:start}
-.ctrl{background:#1d2d40;color:white;border:1px solid #526983;border-radius:8px;font-size:17px;font-weight:900;touch-action:none}
-.ctrl:active,.ctrl.down{background:#226778}
-.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
-.actions{display:flex;gap:8px;align-items:center}.actions .ctrl{height:62px;min-width:70px;padding:5px 10px;font-size:12px}
-.hint{font-size:12px;color:var(--muted);line-height:1.5}
-@media(min-width:700px){.controls{grid-template-columns:1fr auto}.dpad,.actions{opacity:.8}}
-</style>
-</head>
-<body>
-<main>
-<header><div><h1>KAIJU RAMPAGE</h1><div class="sub">PIXEL DESTRUCTION • ENDLESS SURVIVAL</div></div><div class="sub">PROTÓTIPO 0.1</div></header>
-<section class="panel">
-  <div style="font-weight:800;margin-bottom:8px">ESCOLHA SEU KAIJU</div>
-  <div class="select">
-    <button class="kaiju active" data-k="godzilla">🦖 GODZILLA<small>Equilíbrio • Sopro atômico</small></button>
-    <button class="kaiju" data-k="ghidorah">🐉 GHIDORAH<small>Velocidade • Raios elétricos</small></button>
-    <button class="kaiju" data-k="mecha">🤖 MECHAGODZILLA<small>Blindagem • Canhões</small></button>
-  </div>
-</section>
-<div id="gamewrap">
- <canvas id="game" width="640" height="440"></canvas>
- <div class="hud"><span id="health">❤ 100%</span><span id="score">DESTRUIÇÃO 0</span><span id="wave">AMEAÇA 1</span></div>
- <div id="overlay"><div class="modal"><h2>DOMINE A CIDADE</h2><p>Destrua prédios, derrote as forças militares e sobreviva o máximo possível. Quanto mais caos, maior a resposta do exército.</p><button class="primary" id="start">INICIAR DESTRUIÇÃO</button></div></div>
-</div>
-<section class="panel controls">
- <div><div style="font-weight:800;margin-bottom:7px">MOVIMENTO</div><div class="dpad">
-  <button class="ctrl up" data-dir="up">▲</button><button class="ctrl left" data-dir="left">◀</button><button class="ctrl down" data-dir="down">▼</button><button class="ctrl right" data-dir="right">▶</button>
- </div></div>
- <div class="actions"><button class="ctrl" id="attack">⚡<br>ATAQUE</button><button class="ctrl" id="special">☄<br>ESPECIAL</button></div>
-</section>
-<section class="panel stats"><span>KAiju: <b id="chosen">Godzilla</b></span><span>Tempo: <b id="time">00:00</b></span><span>Recorde: <b id="best">0</b></span></section>
-<div class="hint">PC: WASD ou setas para mover • Espaço para ataque • E para especial. Celular: use os controles na tela. Protótipo inicial: a cidade, inimigos e dificuldade são gerados durante a partida.</div>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#eef5ff;font-family:system-ui,Arial;display:flex;min-height:100vh;align-items:center;justify-content:center}
+#app{width:min(100vw,900px);padding:12px}header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:clamp(19px,4vw,28px);margin:0;letter-spacing:2px;color:#8deaff;text-shadow:0 0 12px #00aaff}
+#stats{font-size:13px;color:#c9d8ec}canvas{width:100%;height:auto;display:block;border:2px solid #29445f;border-radius:10px;background:#101a2b;image-rendering:pixelated;touch-action:none}
+.panel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button{background:#17283d;color:#f3f8ff;border:1px solid #45617e;border-radius:9px;padding:10px 13px;font-weight:700}
+button:active{background:#236084}button.selected{border-color:#5ce5ff;background:#123c55}
+small{color:#a8bdd4}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:430px;margin:auto}.controls button{font-size:18px;min-height:48px}
+#hint{text-align:center;color:#a8bdd4;font-size:12px;margin:8px}
+</style></head>
+<body><main id="app">
+<header><h1>KAIJU RAMPAGE <small>v1.3</small></h1><div id="stats">VIDA: 100　PONTOS: 0</div></header>
+<div class="panel"><button id="classic" class="selected">GODZILLA CLÁSSICO</button><button id="blue">GODZILLA AZUL</button><button id="restart">REINICIAR</button></div>
+<canvas id="game" width="800" height="480"></canvas>
+<div class="panel controls">
+<button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+<button data-key=" " style="grid-column:span 2">ATAQUE</button><button id="special" style="grid-column:span 2">ESPECIAL</button>
+</div><div id="hint">Use as setas ou os botões. Ataque para destruir prédios e afugentar inimigos.</div>
 </main>
 <script>
 (()=>{
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-ctx.imageSmoothingEnabled=false;
-const W=c.width,H=c.height;
-const $=id=>document.getElementById(id);
-const types={
- godzilla:{name:'Godzilla',color:'#4b9b65',hp:100,speed:2.2,range:48,damage:2,special:'Sopro atômico'},
- ghidorah:{name:'King Ghidorah',color:'#e6b943',hp:85,speed:2.8,range:62,damage:2,special:'Tempestade elétrica'},
- mecha:{name:'Mechagodzilla',color:'#a6b8c9',hp:125,speed:1.9,range:54,damage:3,special:'Canhão de energia'}
-};
-let selected='godzilla',player,enemies=[],buildings=[],particles=[],score=0,elapsed=0,threat=1,running=false,last=0,spawn=0,attackCd=0,specialCd=0,keys={},destroyed=0;
-let best=Number(localStorage.getItem('kr_best')||0);$('best').textContent=best;
-const rand=(a,b)=>Math.random()*(b-a)+a;
-function choose(k){selected=k;document.querySelectorAll('.kaiju').forEach(b=>b.classList.toggle('active',b.dataset.k===k));$('chosen').textContent=types[k].name;if(!running)draw();}
-document.querySelectorAll('.kaiju').forEach(b=>b.onclick=()=>choose(b.dataset.k));
-function reset(){
- let t=types[selected];player={x:W/2,y:H/2,hp:t.hp,max:t.hp,face:0,inv:0};
- enemies=[];buildings=[];particles=[];score=0;elapsed=0;threat=1;destroyed=0;spawn=0;attackCd=0;specialCd=0;
- for(let i=0;i<28;i++)addBuilding();running=true;$('overlay').classList.add('hidden');last=performance.now();requestAnimationFrame(loop);
+const c=document.querySelector('#game'),x=c.getContext('2d'),W=c.width,H=c.height;
+let type='classic',keys={},player={x:180,y:300,hp:100,dir:1,attack:0,special:0},score=0,frame=0,buildings=[],civilians=[],enemies=[],fx=[];
+function reset(){player={x:180,y:300,hp:100,dir:1,attack:0,special:0};score=0;frame=0;buildings=[];civilians=[];enemies=[];fx=[];for(let i=0;i<12;i++)buildings.push({x:i*82,y:90+(i%3)*24,w:48+(i%2)*13,h:115+(i%4)*24,hp:3});for(let i=0;i<22;i++)civilians.push({x:40+Math.random()*720,y:280+Math.random()*145,alive:true,run:0});for(let i=0;i<5;i++)enemies.push({x:440+i*75,y:350,hp:2});}
+function rect(a,b,w,h,col){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function drawCity(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#152847');g.addColorStop(1,'#30445a');x.fillStyle=g;x.fillRect(0,0,W,H);rect(0,390,W,90,'#253344');for(let i=0;i<12;i++){let b=buildings[i];if(b.hp<=0)continue;rect(b.x,b.y,b.w,b.h,'#43566a');rect(b.x+4,b.y+5,b.w-8,b.h-8,'#253b52');for(let yy=b.y+14;yy<b.y+b.h-8;yy+=19)for(let xx=b.x+9;xx<b.x+b.w-5;xx+=15)rect(xx,yy,6,8,(Math.floor(xx+yy+frame/12)%3===0)?'#f7c96c':'#78b8d0');rect(b.x,b.y,b.w,5,'#7890a5');}
+for(let i=0;i<8;i++){rect((i*117+frame*.25)%W,410,50,3,'#e5b64e');}}
+function pixelMonster(px,py,kind,dir,scale=4){ // bespoke pixel silhouettes, mirrored by direction
+const classic=[
+'...........gggg........','.........ggggggg.......','........ggggggggg......','.......ggggggggggg.....','......ggggggggggggg....','......gggggggggggggg...','.....ggggggggggggggg...','.....gggggggggggggggg..','......gggggggggggggggg.','.......ggggggggggggggg.','........gggggggggggggg.','.........ggggggggggggg.','..........gggggggggggg.','..........gggggggggggg.','.........gggggggggggg..','........gggggggggggg...','.......gggggggggggg....','......gggggggggggg.....','.....gggggggggggg......','....gggggggggggg.......','....gggggggggggg.......','...ggggg...ggggg.......','...gggg.....gggg.......','..gggg.......gggg......'];
+const blue=[
+'...........bbbb........','..........bbbbbb.......','.........bbbbbbbb......','........bbbbbbbbbb.....','.......bbbbbbbbbbbb....','......bbbbbbbbbbbbb....','.....bbbbbbbbbbbbbbbb..','....bbbbbbbbbbbbbbbbbb.','....bbbbbbbbbbbbbbbbbb.','.....bbbbbbbbbbbbbbbbb.','......bbbbbbbbbbbbbbbb.','.......bbbbbbbbbbbbbbb.','........bbbbbbbbbbbbbb.','........bbbbbbbbbbbbbb.','.......bbbbbbbbbbbbbb..','......bbbbbbbbbbbbbb...','.....bbbbbbbbbbbbbb....','....bbbbbbbbbbbbbb.....','...bbbbbbbbbbbbbb......','..bbbbbbbbbbbbbb.......','..bbbbbbbbbbbbbb.......','.bbbbb....bbbbb.........','.bbbb......bbbb.........','bbbb........bbbb........'];
+const pal=kind==='classic'?{g:'#496b4d',G:'#87a56a',b:'#172b30',e:'#e6c879'}:{b:'#168bd0',B:'#65eaff',g:'#07518e',e:'#efffff'};
+let rows=kind==='classic'?classic:blue;
+x.save();if(dir<0){x.translate(px*2+rows[0].length*scale,0);x.scale(-1,1);px=-px-rows[0].length*scale;}
+rows.forEach((row,iy)=>[...row].forEach((ch,ix)=>{if(ch==='.')return;let col=kind==='classic'? (iy<7?pal.G:pal.g): (iy<8?pal.B:pal.b);if((iy===9&&ix===17)||(iy===9&&ix===18))col=pal.e;rect(px+ix*scale,py+iy*scale,scale,scale,col);}));
+if(kind==='classic'){rect(px+rows[0].length*scale-20,py+34,5,5,'#ffdc7a');rect(px+rows[0].length*scale-19,py+35,2,2,'#171717');}else{rect(px+rows[0].length*scale-20,py+34,5,5,'#fff');rect(px+rows[0].length*scale-19,py+35,2,2,'#06334d');}
+x.restore();}
+function drawHuman(h){if(!h.alive)return;rect(h.x,h.y,4,7,'#f2c79c');rect(h.x-1,h.y+7,6,9,'#e9e9e9');rect(h.x,h.y+16,2,5,'#27364b');rect(h.x+3,h.y+16,2,5,'#27364b');}
+function burst(a,b,col){for(let i=0;i<18;i++)fx.push({x:a,y:b,vx:(Math.random()-.5)*6,vy:(Math.random()-.7)*6,t:25,col});}
+function draw(){drawCity();civilians.forEach(drawHuman);enemies.forEach(e=>{if(e.hp>0){rect(e.x,e.y,18,24,'#bd5147');rect(e.x+4,e.y-6,10,8,'#e4b18c');}});
+pixelMonster(player.x,player.y,type,player.dir,4);
+if(player.attack>0){x.strokeStyle='#ffe28a';x.lineWidth=5;x.beginPath();x.arc(player.x+42,player.y+55,48,-.9,.9);x.stroke();}
+if(player.special>0){x.strokeStyle=type==='blue'?'#53dfff':'#ff8a42';x.lineWidth=9;x.beginPath();x.arc(player.x+48,player.y+50,80,0,Math.PI*2);x.stroke();}
+fx.forEach(p=>{rect(p.x,p.y,4,4,p.col);});
+x.fillStyle='#eaf4ff';x.font='bold 15px system-ui';x.fillText('CIDADE: ZONA DE DESTRUIÇÃO',14,24);
 }
-function addBuilding(){
- let x=rand(20,W-55),y=rand(42,H-55),w=rand(22,42),h=rand(22,40);
- if(player&&Math.hypot(x-player.x,y-player.y)<90)return;
- buildings.push({x,y,w,h,hp:3+Math.floor(threat/2),max:3+Math.floor(threat/2),color:['#687789','#8c6556','#596b7d','#77715d'][Math.floor(rand(0,4))],seed:Math.floor(rand(0,4))});
+function update(){frame++;let speed=2.8;if(keys.ArrowLeft){player.x-=speed;player.dir=-1}if(keys.ArrowRight){player.x+=speed;player.dir=1}if(keys.ArrowUp)player.y-=speed;if(keys.ArrowDown)player.y+=speed;player.x=Math.max(0,Math.min(700,player.x));player.y=Math.max(80,Math.min(355,player.y));
+if(player.attack>0)player.attack--;if(player.special>0)player.special--;
+if(keys[' ']&&frame%18===0){player.attack=9;let b=buildings.find(b=>b.hp>0&&Math.abs(b.x-player.x)<90);if(b){b.hp--;score+=30;burst(b.x+20,b.y+30,'#ffb34c');}enemies.forEach(e=>{if(e.hp>0&&Math.abs(e.x-player.x)<95)e.hp--;});}
+civilians.forEach(h=>{if(!h.alive)return;let dx=h.x-player.x,dy=h.y-player.y;if(Math.abs(dx)<60&&Math.abs(dy)<42){h.x+=Math.sign(dx)*1.4;h.run++;}if(Math.abs(dx)<23&&Math.abs(dy)<18){h.alive=false;score+=5;burst(h.x,h.y,'#c94d50');}});
+if(player.special>0&&frame%3===0){enemies.forEach(e=>{if(e.hp>0&&Math.abs(e.x-player.x)<120)e.hp=0;});}
+fx=fx.filter(p=>p.t-->0);fx.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;});
+document.querySelector('#stats').textContent=`VIDA: ${player.hp}　PONTOS: ${score}　CIVIS RESTANTES: ${civilians.filter(h=>h.alive).length}`;
 }
-function burst(x,y,color,n=8){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-2.5,2.5),vy:rand(-2.5,2.5),life:rand(15,35),color});}
-function spawnEnemy(){
- let side=Math.floor(rand(0,4)),x=side===0?0:side===1?W:rand(0,W),y=side===2?0:side===3?H:rand(0,H);
- enemies.push({x,y,hp:2+Math.floor(threat/3),speed:rand(.45,.75)+threat*.045,shot:rand(40,100),type:Math.random()<.5?'tank':'heli'});
-}
-function attack(special=false){
- if(!running)return;
- if(special?specialCd>0:attackCd>0)return;
- let t=types[selected],range=special?150:t.range,damage=special?9:t.damage;
- if(special)specialCd=420;else attackCd=18;
- // Directional-ish radial pulse for readable top-down combat.
- burst(player.x,player.y,special?'#5be8ff':'#f4df8a',special?34:13);
- buildings.forEach(b=>{let d=Math.hypot(b.x+b.w/2-player.x,b.y+b.h/2-player.y);if(d<range){b.hp-=damage;if(b.hp<=0){score+=100;destroyed++;burst(b.x+b.w/2,b.y+b.h/2,'#d7a36d',18);b.dead=true}else burst(b.x+b.w/2,b.y+b.h/2,'#e5bd87',3)}});
- enemies.forEach(e=>{if(Math.hypot(e.x-player.x,e.y-player.y)<range){e.hp-=damage;if(e.hp<=0){score+=50;burst(e.x,e.y,'#ff865c',10);e.dead=true}}});
- buildings=buildings.filter(b=>!b.dead);enemies=enemies.filter(e=>!e.dead);
-}
-function move(){
- let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0),len=Math.hypot(dx,dy)||1;
- let sp=types[selected].speed;player.x=Math.max(12,Math.min(W-12,player.x+dx/len*sp));player.y=Math.max(35,Math.min(H-12,player.y+dy/len*sp));
- if(dx||dy)player.face=Math.atan2(dy,dx);
-}
-function update(dt){
- let steps=Math.min(3,dt/16.67);
- elapsed+=dt/1000;threat=1+Math.floor(elapsed/35)+Math.floor(destroyed/12);
- attackCd=Math.max(0,attackCd-dt/16.67);specialCd=Math.max(0,specialCd-dt/16.67);
- move();
- spawn-=dt;if(spawn<=0){spawn=Math.max(5000,10500-threat*650);spawnEnemy()}
- enemies.forEach(e=>{
-  let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*e.speed*steps;e.y+=dy/d*e.speed*steps;
-  e.shot-=dt/16.67;
-  if(d<20&&player.inv<=0){player.hp-=.12*steps;player.inv=5}
-  if(e.shot<=0&&d<230){e.shot=90-threat*2;particles.push({x:e.x,y:e.y,tx:player.x,ty:player.y,life:25,shot:true,color:'#ff625f'})}
- });
- particles.forEach(p=>{if(p.shot){p.x+=(p.tx-p.x)*.12;p.y+=(p.ty-p.y)*.12;if(Math.hypot(p.x-player.x,p.y-player.y)<8&&player.inv<=0){player.hp-=5;player.inv=18;p.life=0}}else{p.x+=p.vx*steps;p.y+=p.vy*steps;p.life-=steps}});
- particles=particles.filter(p=>p.life>0);
- if(player.inv>0)player.inv-=steps;
- if(buildings.length<18&&Math.random()<.025)addBuilding();
- if(player.hp<=0){player.hp=0;gameOver()}
-}
-function pixelMonster(x,y,color,kind){
- ctx.save();ctx.translate(Math.round(x),Math.round(y));
- // shadow
- ctx.fillStyle='#101a1c88';ctx.fillRect(-13,9,27,6);
- if(kind==='ghidorah'){
-  ctx.fillStyle=color;ctx.fillRect(-10,-5,20,16);ctx.fillRect(-18,-11,8,12);ctx.fillRect(-4,-18,7,13);ctx.fillRect(11,-12,8,13);
-  ctx.fillStyle='#fff2bd';ctx.fillRect(-17,-12,3,3);ctx.fillRect(-2,-20,3,3);ctx.fillRect(15,-13,3,3);
-  ctx.fillStyle='#b78326';ctx.fillRect(-15,8,7,9);ctx.fillRect(7,8,7,9);
- }else if(kind==='mecha'){
-  ctx.fillStyle=color;ctx.fillRect(-10,-12,20,25);ctx.fillRect(-16,-6,6,14);ctx.fillRect(10,-6,6,14);ctx.fillRect(-8,12,6,7);ctx.fillRect(3,12,6,7);
-  ctx.fillStyle='#ff5c5c';ctx.fillRect(-6,-7,4,3);ctx.fillRect(3,-7,4,3);ctx.fillStyle='#5be8ff';ctx.fillRect(-3,0,6,5);
- }else{
-  ctx.fillStyle=color;ctx.fillRect(-10,-10,20,22);ctx.fillRect(-14,-5,5,12);ctx.fillRect(9,-5,5,12);ctx.fillRect(-8,10,6,8);ctx.fillRect(3,10,6,8);
-  ctx.fillStyle='#b9e7b4';ctx.fillRect(-7,-16,4,8);ctx.fillRect(0,-18,4,10);ctx.fillRect(7,-14,4,7);
-  ctx.fillStyle='#f6df83';ctx.fillRect(4,-7,3,3);
- }
- ctx.restore();
-}
-function draw(){
- ctx.fillStyle='#345344';ctx.fillRect(0,0,W,H);
- // tiled streets / city blocks
- ctx.strokeStyle='#456454';ctx.lineWidth=1;
- for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
- for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
- ctx.fillStyle='#4a4c4b';ctx.fillRect(0,0,W,24);ctx.fillRect(0,H-8,W,8);ctx.fillRect(0,0,8,H);ctx.fillRect(W-8,0,8,H);
- ctx.fillStyle='#d6c77a';for(let x=12;x<W;x+=38){ctx.fillRect(x,10,18,2);ctx.fillRect(x, H-5,18,2)}
- buildings.forEach(b=>{
-  ctx.fillStyle='#18252a';ctx.fillRect(b.x+3,b.y+4,b.w,b.h);
-  ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,b.w,b.h);
-  ctx.fillStyle='#aab4a0';ctx.fillRect(b.x+3,b.y+3,b.w-6,3);
-  ctx.fillStyle='#263746';for(let xx=b.x+5;xx<b.x+b.w-3;xx+=9)for(let yy=b.y+9;yy<b.y+b.h-3;yy+=9)ctx.fillRect(xx,yy,4,4);
-  if(b.hp<b.max){ctx.fillStyle='#351d20';ctx.fillRect(b.x,b.y-5,b.w,3);ctx.fillStyle='#e8a45b';ctx.fillRect(b.x,b.y-5,b.w*b.hp/b.max,3)}
- });
- enemies.forEach(e=>{
-  ctx.fillStyle=e.type==='tank'?'#87966b':'#aab6c4';
-  if(e.type==='tank'){ctx.fillRect(e.x-8,e.y-6,16,12);ctx.fillRect(e.x-2,e.y-9,9,5);ctx.fillRect(e.x+4,e.y-2,8,3)}
-  else{ctx.fillRect(e.x-9,e.y-3,18,6);ctx.fillRect(e.x-2,e.y-8,4,16);ctx.fillRect(e.x-13,e.y-1,26,2)}
-  ctx.fillStyle='#ff5555';ctx.fillRect(e.x-2,e.y-2,3,3);
- });
- particles.forEach(p=>{ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.shot?4:3,p.shot?4:3)});
- if(player){if(player.inv<=0||Math.floor(player.inv)%4<2)pixelMonster(player.x,player.y,types[selected].color,selected);
-  ctx.fillStyle='#111';ctx.fillRect(player.x-16,player.y-26,32,4);ctx.fillStyle='#68e58c';ctx.fillRect(player.x-16,player.y-26,32*player.hp/player.max,4)}
- $('health').textContent='❤ '+Math.ceil(player?player.hp/player.max*100:100)+'%';
- $('score').textContent='DESTRUIÇÃO '+score;$('wave').textContent='AMEAÇA '+threat;
- $('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
-}
-function loop(now){if(!running)return;let dt=Math.min(40,now-last);last=now;update(dt);draw();if(running)requestAnimationFrame(loop)}
-function gameOver(){running=false;best=Math.max(best,score);localStorage.setItem('kr_best',best);$('best').textContent=best;$('overlay').classList.remove('hidden');$('overlay').innerHTML=`<div class="modal"><h2>KAiju ELIMINADO</h2><p>Pontuação: <b>${score}</b><br>Tempo sobrevivido: <b>${$('time').textContent}</b><br>Recorde: <b>${best}</b></p><button class="primary" id="restart">TENTAR NOVAMENTE</button></div>`;$('restart').onclick=reset}
-$('start').onclick=reset;
-$('attack').onpointerdown=e=>{e.preventDefault();attack(false)};
-$('special').onpointerdown=e=>{e.preventDefault();attack(true)};
-document.querySelectorAll('[data-dir]').forEach(b=>{
- const d=b.dataset.dir;
- b.onpointerdown=e=>{e.preventDefault();keys[d]=true;b.classList.add('down')};
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[d]=false;b.classList.remove('down')}));
-});
-window.addEventListener('keydown',e=>{let map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){keys[map[e.key]]=true;e.preventDefault()}if(e.code==='Space'){e.preventDefault();attack(false)}if(e.key.toLowerCase()==='e')attack(true)});
-window.addEventListener('keyup',e=>{let map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=false});
-choose('godzilla');draw();
+function loop(){update();draw();requestAnimationFrame(loop)}
+function setType(t){type=t;document.querySelector('#classic').classList.toggle('selected',t==='classic');document.querySelector('#blue').classList.toggle('selected',t==='blue');}
+document.querySelector('#classic').onclick=()=>setType('classic');document.querySelector('#blue').onclick=()=>setType('blue');document.querySelector('#restart').onclick=reset;
+document.querySelector('#special').onclick=()=>{player.special=50;burst(player.x+40,player.y+40,type==='blue'?'#54dfff':'#ff9a42')};
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)){keys[e.key]=true;e.preventDefault();}});window.addEventListener('keyup',e=>keys[e.key]=false);
+reset();loop();
 })();
-</script>
-</body></html>
+</script></body></html>
